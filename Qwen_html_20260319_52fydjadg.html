@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#2e7d32"/>
+  <meta name="description" content="Piłkarska Akademia - ucz się piłki nożnej przez zabawę!"/>
+  <title>⚽ Piłkarska Akademia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a5f2a 0%, #2e7d32 50%, #4caf50 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .container { max-width: 500px; margin: 0 auto; padding: 16px; }
+    
+    /* HEADER */
+    header {
+      text-align: center;
+      padding: 20px 10px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+    .logo { font-size: 2.5rem; margin-bottom: 8px; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    h1 { font-size: 1.5rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+    .subtitle { font-size: 0.9rem; opacity: 0.9; margin-top: 4px; }
+
+    /* SOUND TOGGLE */
+    .sound-toggle {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .sound-toggle:hover { background: rgba(255,255,255,0.4); transform: scale(1.1); }
+
+    /* CARDS & BUTTONS */
+    .card {
+      background: rgba(255,255,255,0.95);
+      color: #333;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      animation: slideUp 0.4s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px 20px;
+      margin: 8px 0;
+      background: linear-gradient(135deg, #2e7d32, #4caf50);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(46,125,50,0.4);
+    }
+    .btn:hover, .btn:active { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(46,125,50,0.6); }
+    .btn:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      border: 3px solid #2e7d32;
+      color: #2e7d32;
+    }
+    .btn-outline.active { background: #2e7d32; color: white; }
+
+    /* MODULES GRID */
+    .modules-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .module-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: white;
+      border: 3px solid #e0e0e0;
+      border-radius: 16px;
+      color: #333;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .module-btn:hover, .module-btn.active { border-color: #2e7d32; background: #f1f8e9; transform: scale(1.02); }
+    .module-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .module-icon { font-size: 1.8rem; min-width: 40px; text-align: center; }
+
+    /* QUIZ STYLES */
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 12px 0 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #8bc34a);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 4px;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #2e7d32;
+      flex: 1;
+    }
+    .speak-btn {
+      background: linear-gradient(135deg, #2196f3, #1976d2);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      margin-left: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(33,150,243,0.4);
+      transition: all 0.2s;
+    }
+    .speak-btn:hover { transform: scale(1.1); box-shadow: 0 4px 15px rgba(33,150,243,0.6); }
+    .speak-btn:active { transform: scale(0.95); }
+    .speak-btn.speaking { animation: pulse-sound 1s infinite; }
+    @keyframes pulse-sound { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+    .answer-btn {
+      text-align: left;
+      padding: 14px 18px;
+      margin: 8px 0;
+      background: #f5f5f5;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #333;
+      transition: all 0.2s;
+    }
+    .answer-btn:hover { border-color: #2e7d32; background: #e8f5e9; }
+    .answer-btn.correct { background: #4caf50; color: white; border-color: #2e7d32; animation: pulse 0.3s; }
+    .answer-btn.wrong { background: #f44336; color: white; border-color: #c62828; animation: shake 0.4s; }
+    @keyframes pulse { 50% { transform: scale(1.02); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .feedback.show { display: block; animation: slideUp 0.3s; }
+    .feedback.correct { background: #e8f5e9; color: #1b5e20; border: 2px solid #4caf50; }
+    .feedback.wrong { background: #ffebee; color: #b71c1c; border: 2px solid #f44336; }
+
+    /* SCORE & REWARDS */
+    .score-display {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      margin: 16px 0;
+      font-weight: 600;
+    }
+    .score-item { text-align: center; }
+    .score-value { font-size: 1.4rem; color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+    .score-label { font-size: 0.8rem; opacity: 0.9; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, #ffd700, #ffa000);
+      color: #333;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 8px 4px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 20px 10px 40px;
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    footer a { color: #ffd700; text-decoration: none; }
+
+    /* CONFETTI */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #ffd700;
+      border-radius: 50%;
+      animation: fall 3s linear forwards;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+
+    /* NARRATOR INFO */
+    .narrator-info {
+      background: rgba(33,150,243,0.15);
+      border: 2px solid #2196f3;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: #1976d2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .narrator-info.hidden { display: none; }
+
+    /* RESPONSIVE */
+    @media (min-width: 501px) {
+      .container { padding: 24px; }
+      .modules-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- AUDIO ELEMENTS (Sound Effects) -->
+  <audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" preload="auto"></audio>
+  <audio id="sound-cheer" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+  <audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3" preload="auto"></audio>
+  <audio id="sound-groan" src="https://assets.mixkit.co/active_storage/sfx/2016/2016-preview.mp3" preload="auto"></audio>
+
+  <div class="container">
+    
+    <!-- HEADER -->
+    <header>
+      <button class="sound-toggle" id="sound-btn" onclick="toggleSound()" title="Dźwięki muzyki">🔊</button>
+      <div class="logo">⚽</div>
+      <h1>Piłkarska Akademia</h1>
+      <div class="subtitle">Ucz się piłki przez zabawę! 🎓</div>
+    </header>
+
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="screen active">
+      <div class="narrator-info" id="narrator-info">
+        🎙️ <strong>Lektor aktywny!</strong> Pytania będą czytane na głos. Kliknij 🔊 przy pytaniu, aby odsłuchać ponownie.
+      </div>
+
+      <div class="card">
+        <div class="score-display">
+          <div class="score-item">
+            <div class="score-value" id="xp-display">0</div>
+            <div class="score-label">XP</div>
+          </div>
+          <div class="score-item">
+            <div class="score-value" id="coins-display">0</div>
+            <div class="score-label">🪙</div>
+          </div>
+          <div class="score-item">
+            <div class="score-value" id="level-display">1</div>
+            <div class="score-label">Poziom</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:#2e7d32">🎮 Wybierz moduł</h3>
+        <div class="modules-grid">
+          <button class="module-btn" onclick="startModule('rules')">
+            <span class="module-icon">📋</span>
+            <div>
+              <div>Zasady Gry</div>
+              <small style="opacity:0.7">Naucz się przepisów</small>
+            </div>
+          </button>
+          <button class="module-btn" onclick="startModule('fairplay')">
+            <span class="module-icon">🤝</span>
+            <div>
+              <div>Fair Play</div>
+              <small style="opacity:0.7">Etyka i szacunek</small>
+            </div>
+          </button>
+          <button class="module-btn" onclick="startModule('stars')">
+            <span class="module-icon">⭐</span>
+            <div>
+              <div>Legendarne Gwiazdy</div>
+              <small style="opacity:0.7">Od Pelé do dziś ✨</small>
+            </div>
+          </button>
+          <button class="module-btn" onclick="startModule('stadiums')" disabled>
+            <span class="module-icon">🏟️</span>
+            <div>
+              <div>Stadiony Świata</div>
+              <small style="opacity:0.7">🔒 Odblokuj po poziomie 3</small>
+            </div>
+          </button>
+          <button class="module-btn" onclick="startModule('clubs')" disabled>
+            <span class="module-icon">🏆</span>
+            <div>
+              <div>Legendarne Kluby</div>
+              <small style="opacity:0.7">🔒 Odblokuj po poziomie 5</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:#2e7d32">🏅 Twoje odznaki</h3>
+        <div id="badges-container">
+          <span class="badge">🌱 Startujący</span>
+        </div>
+      </div>
+
+      <button class="btn" onclick="toggleNarrator()" id="narrator-toggle-btn">🎙️ Wyłącz Lektora</button>
+      <button class="btn btn-outline" onclick="showDailyChallenge()" style="margin-top:8px">🎁 Wyzwanie Dnia</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="screen">
+      <div class="card">
+        <button class="btn btn-outline" onclick="goHome()" style="margin-bottom:12px;padding:10px;font-size:1rem">← Powrót</button>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;opacity:0.8">
+          <span id="question-counter">1/5</span>
+          <span id="module-title">Zasady Gry</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="question-header">
+          <div class="question-text" id="question-text">Ładowanie pytania...</div>
+          <button class="speak-btn" id="speak-btn" onclick="speakQuestion()" title="Odsłuchaj pytanie">🔊</button>
+        </div>
+        <div id="answers-container"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="btn" id="next-btn" onclick="nextQuestion()" style="display:none;margin-top:16px">Następne pytanie →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results" class="screen">
+      <div class="card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:8px">🎉</div>
+        <h2 style="color:#2e7d32;margin-bottom:8px">Gratulacje!</h2>
+        <p style="opacity:0.8;margin-bottom:20px">Ukończyłeś moduł: <strong id="result-module"></strong></p>
+        
+        <div class="score-display" style="margin:20px 0">
+          <div class="score-item">
+            <div class="score-value" id="result-score">0</div>
+            <div class="score-label">Punktów</div>
+          </div>
+          <div class="score-item">
+            <div class="score-value" id="result-xp">+0</div>
+            <div class="score-label">XP</div>
+          </div>
+          <div class="score-item">
+            <div class="score-value" id="result-coins">+0</div>
+            <div class="score-label">🪙</div>
+          </div>
+        </div>
+
+        <div id="new-badge" style="display:none;margin:16px 0">
+          <div class="badge" style="font-size:1.1rem;padding:10px 20px">🏆 <span id="badge-name">Nowa Odznaka!</span></div>
+        </div>
+
+        <button class="btn" onclick="playAgain()">🔄 Zagraj Ponownie</button>
+        <button class="btn btn-outline" onclick="goHome()" style="margin-top:8px">🏠 Menu Główne</button>
+      </div>
+
+      <div class="card">
+        <h4 style="color:#2e7d32;margin-bottom:12px">📚 Zapamiętaj:</h4>
+        <div id="learning-summary" style="font-size:0.95rem;line-height:1.5;opacity:0.9"></div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>Dane merytoryczne: <a href="https://www.fifa.com/" target="_blank">FIFA.com</a> | <a href="https://www.uefa.com/" target="_blank">UEFA.com</a></p>
+      <p style="margin-top:8px">Piłkarska Akademia © 2026 | Wersja testowa 0.4</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // ===== GAME STATE =====
+    const gameState = {
+      xp: 0,
+      coins: 0,
+      level: 1,
+      badges: ['startujący'],
+      currentModule: null,
+      currentQuestion: 0,
+      score: 0,
+      answers: [],
+      soundEnabled: true,
+      narratorEnabled: true,
+      polishVoice: null
+    };
+
+    // ===== SOUND MANAGER =====
+    const sounds = {
+      correct: document.getElementById('sound-correct'),
+      cheer: document.getElementById('sound-cheer'),
+      wrong: document.getElementById('sound-wrong'),
+      groan: document.getElementById('sound-groan')
+    };
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('sound-btn').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      
+      if (!gameState.soundEnabled) {
+        Object.values(sounds).forEach(s => { s.pause(); s.currentTime = 0; });
+      }
+    }
+
+    function playSound(type) {
+      if (!gameState.soundEnabled) return;
+      
+      if (type === 'correct') {
+        sounds.correct.currentTime = 0;
+        sounds.cheer.currentTime = 0;
+        sounds.correct.volume = 0.6;
+        sounds.cheer.volume = 0.4;
+        sounds.correct.play().catch(e => console.log('Audio play failed', e));
+        setTimeout(() => sounds.cheer.play().catch(e => console.log('Audio play failed', e)), 300);
+      } else if (type === 'wrong') {
+        sounds.wrong.currentTime = 0;
+        sounds.groan.currentTime = 0;
+        sounds.wrong.volume = 0.6;
+        sounds.groan.volume = 0.5;
+        sounds.wrong.play().catch(e => console.log('Audio play failed', e));
+        setTimeout(() => sounds.groan.play().catch(e => console.log('Audio play failed', e)), 400);
+      }
+    }
+
+    // ===== NARRATOR (TEXT-TO-SPEECH) =====
+    function initNarrator() {
+      if ('speechSynthesis' in window) {
+        // Get available voices
+        const voices = speechSynthesis.getVoices();
+        
+        // Find Polish voice
+        gameState.polishVoice = voices.find(voice => 
+          voice.lang.includes('pl') || voice.lang.includes('PL')
+        ) || voices.find(voice => voice.lang.includes('pl-PL'));
+        
+        console.log('🎙️ Lektor:', gameState.polishVoice ? gameState.polishVoice.name : 'Domyślny głos systemowy');
+        
+        // Update narrator info visibility
+        updateNarratorInfo();
+      } else {
+        console.log('❌ Przeglądarka nie obsługuje Web Speech API');
+        gameState.narratorEnabled = false;
+        updateNarratorInfo();
+      }
+    }
+
+    // Load voices (needed for some browsers)
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = initNarrator;
+      // Try to load voices immediately
+      setTimeout(initNarrator, 100);
+    }
+
+    function speakQuestion() {
+      if (!gameState.narratorEnabled || !('speechSynthesis' in window)) return;
+      
+      const questionText = document.getElementById('question-text').textContent;
+      const speakBtn = document.getElementById('speak-btn');
+      
+      // Stop any current speech
+      speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(questionText);
+      utterance.lang = 'pl-PL';
+      utterance.rate = 0.9; // Slightly slower for clarity
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      
+      if (gameState.polishVoice) {
+        utterance.voice = gameState.polishVoice;
+      }
+      
+      // Visual feedback
+      speakBtn.classList.add('speaking');
+      speakBtn.textContent = '🔇';
+      
+      utterance.onend = () => {
+        speakBtn.classList.remove('speaking');
+        speakBtn.textContent = '🔊';
+      };
+      
+      utterance.onerror = () => {
+        speakBtn.classList.remove('speaking');
+        speakBtn.textContent = '🔊';
+      };
+      
+      speechSynthesis.speak(utterance);
+    }
+
+    function toggleNarrator() {
+      gameState.narratorEnabled = !gameState.narratorEnabled;
+      
+      const btn = document.getElementById('narrator-toggle-btn');
+      const info = document.getElementById('narrator-info');
+      
+      if (gameState.narratorEnabled) {
+        btn.textContent = '🎙️ Wyłącz Lektora';
+        btn.classList.remove('btn-outline');
+      } else {
+        btn.textContent = '🎙️ Włącz Lektora';
+        btn.classList.add('btn-outline');
+        speechSynthesis.cancel(); // Stop current speech
+      }
+      
+      updateNarratorInfo();
+    }
+
+    function updateNarratorInfo() {
+      const info = document.getElementById('narrator-info');
+      if (info) {
+        info.classList.toggle('hidden', !gameState.narratorEnabled);
+      }
+    }
+
+    // ===== QUIZ DATA =====
+    const quizData = {
+      rules: {
+        title: "Zasady Gry",
+        icon: "📋",
+        questions: [
+          {
+            question: "Ilu zawodników każdej drużyny może jednocześnie przebywać na boisku podczas meczu?",
+            answers: ["9", "10", "11 ✅", "12"],
+            correct: 2,
+            explanation: "Zgodnie z przepisami IFAB, każda drużyna wystawia 11 zawodników, w tym jednego bramkarza. Źródło: Laws of the Game, FIFA/IFAB."
+          },
+          {
+            question: "Co oznacza żółta kartka pokazana przez sędziego?",
+            answers: [
+              "Zawodnik musi natychmiast zejść z boiska",
+              "Ostrzeżenie za niesportowe zachowanie ✅",
+              "Drużyna traci rzut wolny",
+              "Mecz zostaje przerwany na 2 minuty"
+            ],
+            correct: 1,
+            explanation: "Żółta kartka to ostrzeżenie. Druga żółta w tym samym meczu = czerwona kartka i wykluczenie. Źródło: IFAB Law 12."
+          },
+          {
+            question: "Kiedy sędzia może podyktować rzut karny?",
+            answers: [
+              "Gdy zawodnik sfauluje przeciwnika w polu karnym własnej drużyny ✅",
+              "Gdy piłka wyjdzie za linię boczną",
+              "Gdy bramkarz złapie piłkę rękami poza polem karnym",
+              "Gdy sędzia uzna, że drużyna gra zbyt wolno"
+            ],
+            correct: 0,
+            explanation: "Rzut karny jest przyznawany za faul lub zagranie ręką w własnym polu karnym. Źródło: IFAB Law 14."
+          },
+          {
+            question: "Czym jest spalony w piłce nożnej?",
+            answers: [
+              "Gdy piłka przeleci nad poprzeczką",
+              "Gdy zawodnik atakujący jest bliżej bramki przeciwnika niż piłka i przedostatni obrońca w momencie podania ✅",
+              "Gdy bramkarz wyjdzie za linię bramkową",
+              "Gdy sędzia przerwie mecz z powodu deszczu"
+            ],
+            correct: 1,
+            explanation: "Spalony to jedna z najtrudniejszych przepisów. Ważne: nie ma spalonego przy rzutach rożnych, autach i rzutach od bramki. Źródło: IFAB Law 11."
+          },
+          {
+            question: "Jak długo trwa standardowy mecz piłkarski bez dogrywki?",
+            answers: [
+              "45 minut",
+              "60 minut",
+              "90 minut ✅",
+              "120 minut"
+            ],
+            correct: 2,
+            explanation: "Mecz składa się z dwóch połówek po 45 minut. Sędzia może doliczyć czas na przerwy. Źródło: IFAB Law 7."
+          }
+        ]
+      },
+      fairplay: {
+        title: "Fair Play",
+        icon: "🤝",
+        questions: [
+          {
+            question: "Co powinien zrobić zawodnik, gdy przeciwnik upadnie po faulu?",
+            answers: [
+              "Szybko wznowić grę, żeby zyskać przewagę",
+              "Pomóc mu wstać i okazać szacunek ✅",
+              "Śmiać się z jego błędu",
+              "Zgłosić sędziemu, że symuluje"
+            ],
+            correct: 1,
+            explanation: "Fair Play to pomoc przeciwnikowi, szacunek i uczciwa gra. To wartości promowane przez FIFA i UEFA."
+          },
+          {
+            question: "Jak należy zachować się wobec decyzji sędziego?",
+            answers: [
+              "Krzyczeć i protestować, jeśli się nie zgadzamy",
+              "Akceptować decyzję, nawet jeśli się z nią nie zgadzamy ✅",
+              "Ignorować sędziego i grać dalej",
+              "Poprosić trenera, żeby wyrzucił sędziego z boiska"
+            ],
+            correct: 1,
+            explanation: "Szacunek do sędziego to podstawa Fair Play. Protesty są dozwolone, ale z kulturą i dystansem. Źródło: UEFA Fair Play Regulations."
+          },
+          {
+            question: "Które zachowanie kibica jest NIEFAIR PLAY?",
+            answers: [
+              "Kibicowanie swojej drużynie piosenkami",
+              "Rzucanie przedmiotami na boisko ✅",
+              "Aplauz po ładnej akcji przeciwnika",
+              "Trzymanie flagi z napisem Fair Play"
+            ],
+            correct: 1,
+            explanation: "Bezpieczeństwo i szacunek to priorytety. Rzucanie przedmiotami zagraża zdrowiu i jest zabronione. Źródło: UEFA Safety and Security Regulations."
+          },
+          {
+            question: "Co oznacza zasada Graj do końca?",
+            answers: [
+              "Nie poddawać się, nawet gdy przegrywamy ✅",
+              "Grać tylko, gdy wygrywamy",
+              "Kończyć mecz, gdy sędzia nie patrzy",
+              "Zmieniać drużynę w trakcie meczu"
+            ],
+            correct: 0,
+            explanation: "Piłka nożna uczy wytrwałości. Nawet przy porażce warto grać z sercem do ostatniego gwizdka!"
+          },
+          {
+            question: "Dlaczego zawodnicy podają sobie ręce przed i po meczu?",
+            answers: [
+              "Bo tak każe sędzia",
+              "To gest szacunku i sportowej rywalizacji ✅",
+              "Żeby sprawdzić, kto ma silniejszy uścisk",
+              "To wymóg telewizji"
+            ],
+            correct: 1,
+            explanation: "Uścisk dłoni to symbol, że rywalizacja łączy, a nie dzieli. To esencja ducha Fair Play promowanego przez FIFA."
+          }
+        ]
+      },
+      stars: {
+        title: "Legendarne Gwiazdy",
+        icon: "⭐",
+        questions: [
+          {
+            question: "Który brazylijski piłkarz zdobył 3 Puchary Świata w tysiąc dziewięćset pięćdziesiątym ósmym, tysiąc dziewięćset sześćdziesiątym drugim i tysiąc dziewięćset siedemdziesiątym roku i nazywany jest Królem Futbolu?",
+            answers: ["Ronaldinho", "Pelé ✅", "Neymar", "Rivaldo"],
+            correct: 1,
+            explanation: "Pelé to jedyny piłkarz z 3 tytułami MŚ. Strzelił ponad 1000 goli w karierze. FIFA uznała go za Najlepszego Piłkarza XX wieku. Źródło: FIFA.com Legends."
+          },
+          {
+            question: "Który argentyński geniusz poprowadził swoją drużynę do mistrzostwa świata w tysiąc dziewięćset osiemdziesiątym szóstym roku, strzelając słynnego Golu Stulecia?",
+            answers: ["Lionel Messi", "Diego Maradona ✅", "Sergio Agüero", "Juan Román Riquelme"],
+            correct: 1,
+            explanation: "Maradona w 1986 roku w meczu z Anglią strzelił dwa legendarnie różne gole: Rękę Boga i Gol Stulecia. FIFA uhonorowała go nagrodą Golden Ball za ten turniej. Źródło: FIFA World Cup Archives."
+          },
+          {
+            question: "Który polski napastnik jest rekordzistą pod względem goli w jednym sezonie Bundesligi i zdobył Złotą Piłkę FIFA?",
+            answers: ["Zbigniew Boniek", "Jakub Błaszczykowski", "Robert Lewandowski ✅", "Grzegorz Krychowiak"],
+            correct: 2,
+            explanation: "Robert Lewandowski strzelił 41 goli w sezonie 2020/21 Bundesligi i zdobył Złotą Piłkę FIFA w 2021. Jest ikoną polskiego futbolu. Źródło: FIFA.com, UEFA.com."
+          },
+          {
+            question: "Którzy dwaj piłkarze dominowali w walce o Złotą Piłkę przez ponad dekadę od 2008 do 2017 roku?",
+            answers: [
+              "Pelé i Maradona",
+              "Cruyff i Beckenbauer",
+              "Messi i Cristiano Ronaldo ✅",
+              "Zidane i Ronaldinho"
+            ],
+            correct: 2,
+            explanation: "Lionel Messi i Cristiano Ronaldo zdominowali futbol XXI wieku. Ich rywalizacja napędzała rozwój futbolu i inspirowała miliony młodych fanów. Źródło: FIFA Ballon d'Or History."
+          },
+          {
+            question: "Który młody francuski napastnik zdobył Mistrzostwo Świata w 2018 roku w wieku 19 lat?",
+            answers: ["Erling Haaland", "Kylian Mbappé ✅", "Jude Bellingham", "Vinícius Júnior"],
+            correct: 1,
+            explanation: "Kylian Mbappé zdobył MŚ w 2018 w wieku 19 lat, a w finale 2022 strzelił hat-tricka. FIFA wyróżniła go jako Najlepszego Młodego Zawodnika. Źródło: FIFA Youth Programmes."
+          }
+        ]
+      }
+    };
+
+    // ===== CORE FUNCTIONS =====
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      window.scrollTo(0, 0);
+      
+      // Stop narration when changing screens
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+    }
+
+    function goHome() {
+      // Stop narration
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+      updateUI();
+      showScreen('screen-menu');
+    }
+
+    function updateUI() {
+      document.getElementById('xp-display').textContent = gameState.xp;
+      document.getElementById('coins-display').textContent = gameState.coins;
+      document.getElementById('level-display').textContent = gameState.level;
+      
+      const badgesContainer = document.getElementById('badges-container');
+      const badgeEmojis = { 
+        'startujący': '🌱', 
+        'ekspert-zasad': '📚', 
+        'ambasador-fairplay': '🤝',
+        'znawca-gwiazd': '⭐'
+      };
+      badgesContainer.innerHTML = gameState.badges.map(b => 
+        `<span class="badge">${badgeEmojis[b] || '⭐'} ${b.charAt(0).toUpperCase() + b.slice(1)}</span>`
+      ).join('');
+    }
+
+    function startModule(moduleId) {
+      if (!quizData[moduleId]) return;
+      
+      gameState.currentModule = moduleId;
+      gameState.currentQuestion = 0;
+      gameState.score = 0;
+      gameState.answers = [];
+      
+      document.getElementById('module-title').textContent = quizData[moduleId].title;
+      document.getElementById('question-counter').textContent = `1/${quizData[moduleId].questions.length}`;
+      
+      showScreen('screen-quiz');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const module = quizData[gameState.currentModule];
+      const q = module.questions[gameState.currentQuestion];
+      
+      document.getElementById('question-text').textContent = q.question;
+      document.getElementById('question-counter').textContent = `${gameState.currentQuestion + 1}/${module.questions.length}`;
+      document.getElementById('progress-fill').style.width = `${((gameState.currentQuestion) / module.questions.length) * 100}%`;
+      
+      const answersContainer = document.getElementById('answers-container');
+      answersContainer.innerHTML = '';
+      
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = answer.replace(' ✅', '');
+        btn.onclick = () => selectAnswer(index, btn);
+        answersContainer.appendChild(btn);
+      });
+      
+      document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+      document.getElementById('next-btn').style.display = 'none';
+      document.getElementById('speak-btn').classList.remove('speaking');
+      document.getElementById('speak-btn').textContent = '🔊';
+      
+      // Auto-speak question after short delay
+      if (gameState.narratorEnabled) {
+        setTimeout(() => speakQuestion(), 500);
+      }
+    }
+
+    function speakQuestion() {
+      if (!gameState.narratorEnabled || !('speechSynthesis' in window)) return;
+      
+      const questionText = document.getElementById('question-text').textContent;
+      const speakBtn = document.getElementById('speak-btn');
+      
+      speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(questionText);
+      utterance.lang = 'pl-PL';
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      
+      if (gameState.polishVoice) {
+        utterance.voice = gameState.polishVoice;
+      }
+      
+      speakBtn.classList.add('speaking');
+      speakBtn.textContent = '🔇';
+      
+      utterance.onend = () => {
+        speakBtn.classList.remove('speaking');
+        speakBtn.textContent = '🔊';
+      };
+      
+      utterance.onerror = () => {
+        speakBtn.classList.remove('speaking');
+        speakBtn.textContent = '🔊';
+      };
+      
+      speechSynthesis.speak(utterance);
+    }
+
+    function selectAnswer(selectedIndex, btnElement) {
+      document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+      
+      // Stop narration when answering
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+      
+      const module = quizData[gameState.currentModule];
+      const q = module.questions[gameState.currentQuestion];
+      const isCorrect = selectedIndex === q.correct;
+      
+      if (isCorrect) {
+        btnElement.classList.add('correct');
+        gameState.score += 20;
+        showFeedback('correct', '✅ Dobrze! ' + q.explanation);
+        playSound('correct');
+        createConfetti();
+      } else {
+        btnElement.classList.add('wrong');
+        document.querySelectorAll('.answer-btn')[q.correct].classList.add('correct');
+        showFeedback('wrong', '❌ Nie do końca. ' + q.explanation);
+        playSound('wrong');
+      }
+      
+      gameState.answers.push({ question: q.question, correct: isCorrect });
+      document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function showFeedback(type, message) {
+      const fb = document.getElementById('feedback');
+      fb.className = `feedback show ${type}`;
+      fb.innerHTML = message;
+    }
+
+    function nextQuestion() {
+      gameState.currentQuestion++;
+      const module = quizData[gameState.currentModule];
+      
+      if (gameState.currentQuestion < module.questions.length) {
+        loadQuestion();
+      } else {
+        finishModule();
+      }
+    }
+
+    function finishModule() {
+      const xpEarned = gameState.score + 10;
+      const coinsEarned = Math.floor(gameState.score / 10);
+      
+      gameState.xp += xpEarned;
+      gameState.coins += coinsEarned;
+      
+      if (gameState.xp >= gameState.level * 100) {
+        gameState.level++;
+        showBadgeUnlock(`Poziom ${gameState.level}!`);
+      }
+      
+      if (gameState.currentModule === 'rules' && !gameState.badges.includes('ekspert-zasad') && gameState.score >= 80) {
+        gameState.badges.push('ekspert-zasad');
+        showBadgeUnlock('Ekspert Zasad! 📚');
+      }
+      if (gameState.currentModule === 'fairplay' && !gameState.badges.includes('ambasador-fairplay') && gameState.score >= 80) {
+        gameState.badges.push('ambasador-fairplay');
+        showBadgeUnlock('Ambasador Fair Play! 🤝');
+      }
+      if (gameState.currentModule === 'stars' && !gameState.badges.includes('znawca-gwiazd') && gameState.score >= 80) {
+        gameState.badges.push('znawca-gwiazd');
+        showBadgeUnlock('Znawca Gwiazd! ⭐');
+      }
+      
+      document.getElementById('result-module').textContent = quizData[gameState.currentModule].title;
+      document.getElementById('result-score').textContent = gameState.score;
+      document.getElementById('result-xp').textContent = `+${xpEarned}`;
+      document.getElementById('result-coins').textContent = `+${coinsEarned}`;
+      
+      const module = quizData[gameState.currentModule];
+      const correctCount = gameState.answers.filter(a => a.correct).length;
+      
+      let summary = `Odpowiedziałeś poprawnie na <strong>${correctCount} z ${module.questions.length}</strong> pytań.<br><br>`;
+      
+      if (gameState.currentModule === 'stars') {
+        summary += `💡 <strong>Pamiętaj:</strong> Piłka nożna to nie tylko gole – to historie ludzi, którzy poprzez pracę, pasję i fair play stali się inspiracją dla milionów.<br><br>
+        🇵🇱 <strong>Polski akcent:</strong> Robert Lewandowski pokazał, że systematyczna praca i pokora prowadzą na szczyt!<br>
+        ⭐ Ćwicz, ucz się i marz – może kiedyś to TY będziesz na tej liście!`;
+      } else {
+        summary += `💡 <strong>Pamiętaj:</strong> ${module.questions[0].explanation.split('.')[0]}.<br>
+        Ćwicz regularnie, aby zostać mistrzem wiedzy piłkarskiej! ⚽`;
+      }
+      
+      document.getElementById('learning-summary').innerHTML = summary;
+      
+      updateUI();
+      showScreen('screen-results');
+      createConfetti(30);
+    }
+
+    function showBadgeUnlock(badgeName) {
+      document.getElementById('badge-name').textContent = badgeName;
+      document.getElementById('new-badge').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('new-badge').style.display = 'none';
+      }, 5000);
+    }
+
+    function playAgain() {
+      startModule(gameState.currentModule);
+    }
+
+    function showDailyChallenge() {
+      alert('🎁 Wyzwanie Dnia:\n\n"Odpowiedz poprawnie na 3 pytania o legendy futbolu w ciągu 60 sekund!"\n\nNagroda: +25 XP + 5 🪙\n\n(Wersja testowa - funkcja w rozwoju)');
+    }
+
+    // ===== VISUAL EFFECTS =====
+    function createConfetti(count = 15) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + 'vw';
+          confetti.style.background = ['#ffd700', '#4caf50', '#2196f3', '#ff9800', '#9c27b0'][Math.floor(Math.random() * 5)];
+          confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+          document.body.appendChild(confetti);
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 100);
+      }
+    }
+
+    // ===== INIT =====
+    window.addEventListener('load', () => {
+      updateUI();
+      initNarrator();
+      
+      if ('serviceWorker' in navigator && window.innerWidth < 768) {
+        console.log('💡 Aplikacja gotowa do instalacji jako PWA!');
+      }
+    });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function(event) {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) event.preventDefault();
+      lastTouchEnd = now;
+    }, false);
+  </script>
+</body>
+</html>
